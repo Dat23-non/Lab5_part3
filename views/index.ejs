@@ -1,31 +1,40 @@
 <%- include('partials/header') %>
 
-<div class="container mt-5">
-  <div class="text-center">
-    <h1 class="mb-4">Welcome to ProductSupplier App</h1>
-    <p class="lead mb-5">Quản lý sản phẩm và nhà cung cấp dễ dàng</p>
+<div class="row mb-4">
+  <div class="col-md-4">
+    <form action="/search" method="get" class="d-flex">
+      <input class="form-control me-2" name="q" placeholder="Search products by name..." value="<%= q %>">
+      <button class="btn btn-outline-primary">Search</button>
+    </form>
+  </div>
+  <div class="col-md-4">
+    <form action="/search" method="get">
+      <select name="supplierId" class="form-select" onchange="this.form.submit()">
+        <option value="">-- Filter by supplier --</option>
+        <% suppliers.forEach(s => { %>
+          <option value="<%= s._id %>" <%= selectedSupplier == s._id ? 'selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+    </form>
+  </div>
+</div>
 
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <div class="card shadow-sm h-100">
-          <div class="card-body d-flex flex-column justify-content-between">
-            <h3 class="card-title">Products</h3>
-            <p class="card-text">Thêm, chỉnh sửa, xóa và quản lý danh sách sản phẩm.</p>
-            <a href="/products" class="btn btn-primary mt-auto">Go to Products</a>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 mb-3">
-        <div class="card shadow-sm h-100">
-          <div class="card-body d-flex flex-column justify-content-between">
-            <h3 class="card-title">Suppliers</h3>
-            <p class="card-text">Quản lý thông tin nhà cung cấp: tên, địa chỉ, số điện thoại.</p>
-            <a href="/suppliers" class="btn btn-primary mt-auto">Go to Suppliers</a>
-          </div>
+<div class="row">
+  <% if (products.length === 0) { %>
+    <div class="col-12"><div class="alert alert-info">No products found</div></div>
+  <% } %>
+  <% products.forEach(p => { %>
+    <div class="col-md-4 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title"><%= p.name %></h5>
+          <p class="card-text">Price: <strong><%= p.price %></strong></p>
+          <p class="card-text">Quantity: <strong><%= p.quantity %></strong></p>
+          <p class="card-text">Supplier: <%= p.supplierId ? p.supplierId.name : '-' %></p>
         </div>
       </div>
     </div>
-  </div>
+  <% }) %>
 </div>
 
 <%- include('partials/footer') %>

@@ -1,38 +1,33 @@
 const Supplier = require('../models/Supplier');
 
-// Hiển thị danh sách nhà cung cấp
+// Lấy danh sách nhà cung cấp
 exports.getAll = async (req, res) => {
-  try {
-    const suppliers = await Supplier.find();
-    res.render('suppliers/index', { suppliers });
-  } catch (err) {
-    res.status(500).send(err.message);
-  }
+  const suppliers = await Supplier.find();
+  res.render('suppliers/index', { suppliers });
 };
 
-// Form thêm nhà cung cấp
+// Form thêm mới
 exports.newForm = (req, res) => {
-  res.render('suppliers/new');
+  res.render('suppliers/form', { supplier: null });
 };
 
 // Tạo mới
 exports.create = async (req, res) => {
   try {
-    await Supplier.create(req.body);
+    const { name, address, phone } = req.body;
+    const supplier = new Supplier({ name, address, phone });
+    await supplier.save();
     res.redirect('/suppliers');
   } catch (err) {
-    res.status(500).send(err.message);
+    res.status(400).send(err.message);
   }
 };
 
-// Form sửa
-exports.edit = async (req, res) => {
-  try {
-    const supplier = await Supplier.findById(req.params.id);
-    res.render('suppliers/edit', { supplier });
-  } catch (err) {
-    res.status(500).send(err.message);
-  }
+// Form chỉnh sửa
+exports.editForm = async (req, res) => {
+  const supplier = await Supplier.findById(req.params.id);
+  if (!supplier) return res.status(404).send('Supplier not found');
+  res.render('suppliers/form', { supplier });
 };
 
 // Cập nhật
@@ -41,7 +36,7 @@ exports.update = async (req, res) => {
     await Supplier.findByIdAndUpdate(req.params.id, req.body);
     res.redirect('/suppliers');
   } catch (err) {
-    res.status(500).send(err.message);
+    res.status(400).send(err.message);
   }
 };
 
@@ -51,6 +46,6 @@ exports.delete = async (req, res) => {
     await Supplier.findByIdAndDelete(req.params.id);
     res.redirect('/suppliers');
   } catch (err) {
-    res.status(500).send(err.message);
+    res.status(400).send(err.message);
   }
 };

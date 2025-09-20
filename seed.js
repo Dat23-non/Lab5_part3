@@ -1,32 +1,46 @@
+// seedSuppliersAndProducts.js
+require('dotenv').config();
 const mongoose = require('mongoose');
 const Supplier = require('./models/Supplier');
+const Product = require('./models/Product');
+const User = require('./models/User');
 
-// Kết nối MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/crud_app', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}).then(() => console.log('✅ MongoDB connected'))
-  .catch(err => console.log(err));
-
-// Dữ liệu mẫu
-const sampleSuppliers = [
-  { name: 'Vinamilk', address: 'Ho Chi Minh City', phone: '0909123456' },
-  { name: 'TH True Milk', address: 'Ha Noi', phone: '0912345678' },
-  { name: 'PepsiCo VN', address: 'Da Nang', phone: '0987654321' },
-  { name: 'Nestle VN', address: 'Binh Duong', phone: '0933222111' }
-];
-
-// Chèn dữ liệu
-async function seed() {
+(async function seed() {
   try {
-    await Supplier.deleteMany(); // Xóa hết dữ liệu cũ
-    await Supplier.insertMany(sampleSuppliers);
-    console.log('🌱 Suppliers seeded successfully!');
-    mongoose.connection.close();
+    await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/crud_app');
+
+    // Xóa dữ liệu cũ
+    await Supplier.deleteMany({});
+    await Product.deleteMany({});
+    await User.deleteMany({});
+
+    // Thêm suppliers
+    const suppliers = await Supplier.insertMany([
+      { name: 'Công ty A', address: 'HCMC', phone: '0909000001' },
+      { name: 'Công ty B', address: 'HN', phone: '0909000002' }
+    ]);
+
+    // Thêm user mẫu
+    await User.create({
+      username: 'admin',
+      password: 'admin123',
+      email: 'admin@example.com',
+      phone: '0909000000'
+    });
+
+    // Thêm products mẫu
+    const products = await Product.insertMany([
+      { name: 'Sản phẩm 1', price: 100000, quantity: 50, supplierId: suppliers[0]._id },
+      { name: 'Sản phẩm 2', price: 150000, quantity: 30, supplierId: suppliers[0]._id },
+      { name: 'Sản phẩm 3', price: 200000, quantity: 20, supplierId: suppliers[1]._id },
+      { name: 'Sản phẩm 4', price: 250000, quantity: 10, supplierId: suppliers[1]._id }
+    ]);
+
+    console.log(`Seeded ${suppliers.length} suppliers`);
+    console.log(`Seeded ${products.length} products`);
+    process.exit();
   } catch (err) {
     console.error(err);
-    mongoose.connection.close();
+    process.exit(1);
   }
-}
-
-seed();
+})();

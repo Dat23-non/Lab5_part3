@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<h2>Forgot password</h2>
+<% if (info) { %><div class="alert alert-info"><%= info %></div><% } %>
+<% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+<form action="/auth/forgot" method="post">
+  <div class="mb-3"><label>Email</label><input name="email" type="email" class="form-control" required></div>
+  <button class="btn btn-primary">Send reset token</button>
+</form>
+<%- include('partials/footer') %>

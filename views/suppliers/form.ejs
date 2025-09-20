@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+
+<div class="container mt-4">
+  <h1 class="mb-4"><%= supplier ? 'Chỉnh sửa nhà cung cấp' : 'Thêm nhà cung cấp mới' %></h1>
+
+  <form action="<%= supplier ? '/suppliers/' + supplier._id + '/update' : '/suppliers' %>" method="POST">
+    <div class="mb-3">
+      <label for="name" class="form-label">Tên nhà cung cấp</label>
+      <input type="text" class="form-control" id="name" name="name" value="<%= supplier ? supplier.name : '' %>" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="address" class="form-label">Địa chỉ</label>
+      <input type="text" class="form-control" id="address" name="address" value="<%= supplier ? supplier.address : '' %>" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="phone" class="form-label">Số điện thoại</label>
+      <input type="text" class="form-control" id="phone" name="phone" value="<%= supplier ? supplier.phone : '' %>" required>
+    </div>
+
+    <button type="submit" class="btn btn-success"><%= supplier ? 'Cập nhật' : 'Thêm mới' %></button>
+    <a href="/suppliers" class="btn btn-secondary">Hủy</a>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>
